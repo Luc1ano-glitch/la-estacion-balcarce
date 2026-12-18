@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Estación — Cafetería, Cocina y Pastelería en Balcarce</title>
+  <meta name="description" content="La Estación en Av. Gonzales Chaves 548, Balcarce. Carta digital 2026: cafetería, pastelería, Postre de Balcarce, pastas, lomitos, milanesas, hamburguesas (con opciones Sin T.A.C.C.), pizzas, sándwiches y tragos. Take Away (solo llamadas): 2266-612601." />
+
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FBF7F0',
+            arena: '#F2EADF',
+            espresso: '#261812',
+            'espresso-soft': '#3E2B22',
+            terracota: '#B45F2D',
+            'terracota-dark': '#934A20',
+            verde: '#243E36',
+            'verde-soft': '#325449',
+            borde: '#E6DBD0',
+          },
+          fontFamily: {
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --crema: #FBF7F0;
+      --arena: #F2EADF;
+      --espresso: #261812;
+      --terracota: #B45F2D;
+      --verde: #243E36;
+      --borde: #E6DBD0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--crema);
+      color: var(--espresso);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: var(--crema);
+      color: var(--espresso);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .img-fallback-bg {
+      background: linear-gradient(135deg, #3A251B 0%, #5B3826 48%, #243E36 100%);
+    }
+
+    #toast {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .live-dot {
+      animation: pulse-soft 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-crema text-espresso antialiased selection:bg-terracota/20 selection:text-espresso pb-20 md:pb-0">
+
+  <!-- 1. Banner superior removible de demo comercial -->
+  <div id="demo-banner" class="bg-espresso text-crema/90 text-xs py-2 px-4 relative z-50 border-b border-crema/10">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 mx-auto sm:mx-0 text-center sm:text-left">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-terracota shrink-0"></span>
+        <span><strong>Demo interactiva</strong> · Carta 2026 de Instagram sin precios cargados para no inventar valores</span>
+      </div>
+      <div class="flex items-center gap-2 mx-auto sm:mx-0">
+        <button
+          id="open-price-editor-top"
+          type="button"
+          class="text-[11px] font-semibold px-3 py-1 rounded-full bg-terracota/25 hover:bg-terracota text-amber-100 hover:text-crema border border-terracota/40 transition"
+        >
+          Editor rápido de precios (Demo)
+        </button>
+        <button
+          id="close-demo-banner"
+          type="button"
+          aria-label="Cerrar aviso de demo"
+          class="p-1 rounded-full hover:bg-crema/10 text-crema/70 hover:text-crema transition shrink-0"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Navbar fija compacta -->
+  <header class="sticky top-0 z-40 bg-crema/95 backdrop-blur-md border-b border-borde/90" id="navbar">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#inicio" class="flex items-center gap-2.5 group shrink-0" aria-label="La Estación - Ir al inicio">
+        <span class="w-9 h-9 rounded-full bg-espresso text-crema flex items-center justify-center shadow-sm group-hover:bg-terracota transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <path d="M6 2v3M10 2v3M14 2v3"/>
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <span class="font-serif font-semibold text-xl tracking-tight text-espresso block">La Estación</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-espresso/60 font-medium hidden sm:block">Balcarce · Coffee Shop</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-espresso/80">
+        <a href="#destacados" class="hover:text-terracota transition-colors">Destacados</a>
+        <a href="#promos" class="hover:text-terracota transition-colors">Promos</a>
+        <a href="#carta" class="hover:text-terracota transition-colors">Carta</a>
+        <a href="#horarios" class="hover:text-terracota transition-colors">Horarios</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="open-list-btn"
+          type="button"
+          class="relative inline-flex items-center gap-2 bg-espresso text-crema hover:bg-terracota px-3.5 sm:px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm"
+          aria-label="Abrir mi lista para pedir"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect width="6" height="4" x="9" y="3" rx="1"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+          <span>Mi lista</span>
+          <span id="list-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-terracota text-crema text-[11px] font-bold">0</span>
+        </button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-borde bg-arena/60 text-espresso hover:bg-arena transition"
+          aria-label="Abrir menú de navegación"
+          aria-expanded="false"
+        >
+          <svg id="icon-menu" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg id="icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <div id="mobile-menu" class="md:hidden hidden border-t border-borde bg-crema px-4 py-4 space-y-1 shadow-lg">
+      <a href="#destacados" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-medium text-espresso hover:bg-arena transition">Destacados</a>
+      <a href="#promos" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-medium text-espresso hover:bg-arena transition">Promos y Take Away</a>
+      <a href="#carta" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-medium text-espresso hover:bg-arena transition">Carta completa 2026</a>
+      <a href="#horarios" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-medium text-espresso hover:bg-arena transition">Horarios y contacto</a>
+      <div class="pt-2 grid grid-cols-1 gap-2">
+        <a href="tel:+5492266612601" class="text-center py-2.5 rounded-xl bg-terracota text-sm font-semibold text-crema">
+          Llamar Take Away · 2266-612601 (solo llamadas)
+        </a>
+        <a href="tel:+542266431067" class="text-center py-2.5 rounded-xl bg-arena border border-borde text-sm font-semibold text-espresso">
+          Salón / consultas · 02266 43-1067
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3. Hero principal editorial y concreto -->
+    <section id="inicio" class="relative bg-espresso text-crema overflow-hidden">
+      <div class="absolute inset-0 img-fallback-bg">
+        <img
+          src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=80"
+          alt="Cafetería cálida La Estación en Balcarce"
+          class="w-full h-full object-cover opacity-28"
+          onerror="this.style.display='none'"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-espresso/85 via-espresso/75 to-espresso"></div>
+      </div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <div class="max-w-3xl">
+          <!-- Rating pill -->
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-crema/10 border border-crema/20 text-xs sm:text-sm text-crema/95 mb-5 backdrop-blur-sm">
+            <span class="text-amber-400">★</span>
+            <span><strong>4,4</strong> · 1.129 reseñas en Google Maps</span>
+            <span class="text-crema/40">·</span>
+            <span><strong>$ 10.000–20.000</strong> por persona</span>
+          </div>
+
+          <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.03] text-crema mb-4">
+            La Estación
+          </h1>
+
+          <p class="text-base sm:text-lg text-crema/85 leading-relaxed mb-6 max-w-2xl">
+            Cafetería, cocina casera y pastelería en el corazón de Balcarce. Todo el sabor de nuestra carta 2026, pensada para encontrar tu plato en segundos desde el celular.
+          </p>
+
+          <!-- 3 badges de estado EN VIVO (hora real Argentina) -->
+          <div class="flex flex-wrap items-center gap-2 mb-8">
+            <span id="badge-local" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-verde/90 text-emerald-100 border border-emerald-400/30 backdrop-blur-sm">
+              <span id="dot-local" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="text-local">Local: verificando...</span>
+            </span>
+            <span id="badge-cocina" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-crema/10 text-crema border border-crema/20 backdrop-blur-sm">
+              <span id="dot-cocina" class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span id="text-cocina">Cocina: verificando...</span>
+            </span>
+            <span id="badge-waffles" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-crema/10 text-crema border border-crema/20 backdrop-blur-sm">
+              <span id="dot-waffles" class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span id="text-waffles">Waffles: verificando...</span>
+            </span>
+          </div>
+
+          <!-- CTAs principales -->
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="#carta" class="inline-flex items-center justify-center gap-2 bg-terracota hover:bg-terracota-dark text-crema px-6 py-3.5 rounded-full font-semibold text-sm sm:text-base transition shadow-lg shadow-black/20">
+              <span>Ver carta completa</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </a>
+            <a
+              href="tel:+5492266612601"
+              class="inline-flex items-center justify-center gap-2 bg-verde hover:bg-verde-soft text-crema border border-emerald-400/25 px-5 py-3.5 rounded-full font-semibold text-sm sm:text-base transition shadow-sm"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Take Away · 2266-612601 <span class="font-normal text-crema/80">(solo llamadas)</span></span>
+            </a>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Av.+Gonzales+Chaves+548,+Balcarce,+Buenos+Aires"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center gap-2 bg-transparent hover:bg-crema/10 text-crema border border-crema/25 px-5 py-3.5 rounded-full font-medium text-sm sm:text-base transition"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Cómo llegar</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sección Los clásicos más elegidos -->
+    <section id="destacados" class="py-14 sm:py-20 bg-crema">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-9 reveal">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-terracota block mb-1.5">Destacados de la carta 2026</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso tracking-tight">
+              Los clásicos más elegidos
+            </h2>
+          </div>
+          <p class="text-espresso/70 max-w-md text-sm">
+            Sumalos a tu lista para tenerlos a mano cuando llames o pidas en el salón.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- 1. Lomito al Verdeo -->
+          <article class="reveal group bg-white rounded-3xl overflow-hidden border border-borde shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80" alt="Lomito al Verdeo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-terracota text-crema shadow">El favorito</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Lomito al Verdeo</h3>
+              <p class="text-sm text-espresso/70 leading-relaxed flex-1">Lomito con salsa de crema al verdeo.</p>
+              <button type="button" data-quick-add="lom-verdeo" class="mt-4 w-full py-2.5 rounded-full bg-arena hover:bg-espresso text-espresso hover:text-crema text-xs font-semibold transition border border-borde">+ Sumar a mi lista</button>
+            </div>
+          </article>
+
+          <!-- 2. Milanesa Napolitana -->
+          <article class="reveal group bg-white rounded-3xl overflow-hidden border border-borde shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?auto=format&fit=crop&w=900&q=80" alt="Milanesa Napolitana" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-espresso text-crema shadow">Más vendida</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Milanesa Napolitana</h3>
+              <p class="text-sm text-espresso/70 leading-relaxed flex-1">Carne de ternera, jamón, queso, salsa de tomate y orégano.</p>
+              <button type="button" data-quick-add="mil-napo" class="mt-4 w-full py-2.5 rounded-full bg-arena hover:bg-espresso text-espresso hover:text-crema text-xs font-semibold transition border border-borde">+ Sumar a mi lista</button>
+            </div>
+          </article>
+
+          <!-- 3. Hamburguesa BBQ -->
+          <article class="reveal group bg-white rounded-3xl overflow-hidden border border-borde shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80" alt="Hamburguesa BBQ" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-terracota-dark text-crema shadow">La elegida</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Hamburguesa BBQ</h3>
+              <p class="text-sm text-espresso/70 leading-relaxed flex-1">Cheddar, barbacoa, morrón asado, cebolla morada y huevo.</p>
+              <button type="button" data-quick-add="ham-bbq" class="mt-4 w-full py-2.5 rounded-full bg-arena hover:bg-espresso text-espresso hover:text-crema text-xs font-semibold transition border border-borde">+ Sumar a mi lista</button>
+            </div>
+          </article>
+
+          <!-- 4. Postre de Balcarce -->
+          <article class="reveal group bg-white rounded-3xl overflow-hidden border border-borde shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=80" alt="Postre de Balcarce" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-verde text-crema shadow">Receta original</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Postre de Balcarce</h3>
+              <p class="text-sm text-espresso/70 leading-relaxed flex-1">Dulce de leche, crema chantilly, pionono, azúcar impalpable, merengue y coco.</p>
+              <button type="button" data-quick-add="pos-balcarce" class="mt-4 w-full py-2.5 rounded-full bg-arena hover:bg-espresso text-espresso hover:text-crema text-xs font-semibold transition border border-borde">+ Sumar a mi lista</button>
+            </div>
+          </article>
+
+          <!-- 5. Sorrentinos -->
+          <article class="reveal group bg-white rounded-3xl overflow-hidden border border-borde shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80" alt="Sorrentinos caseros" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-terracota text-crema shadow">Los más pedidos</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Sorrentinos</h3>
+              <p class="text-sm text-espresso/70 leading-relaxed flex-1">Jamón y muzzarella; calabaza y muzzarella; o capresse.</p>
+              <button type="button" data-quick-add="pas-sorrentinos" class="mt-4 w-full py-2.5 rounded-full bg-arena hover:bg-espresso text-espresso hover:text-crema text-xs font-semibold transition border border-borde">+ Sumar a mi lista</button>
+            </div>
+          </article>
+
+          <!-- 6. Torta Patagonia -->
+          <article class="reveal group bg-white rounded-3xl overflow-hidden border border-borde shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80" alt="Torta Patagonia" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-espresso text-crema shadow">Pastelería</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Torta Patagonia</h3>
+              <p class="text-sm text-espresso/70 leading-relaxed flex-1">Una de las tortas más elogiadas por los visitantes en Google Maps.</p>
+              <button type="button" data-quick-add="tor-patagonia" class="mt-4 w-full py-2.5 rounded-full bg-arena hover:bg-espresso text-espresso hover:text-crema text-xs font-semibold transition border border-borde">+ Sumar a mi lista</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Sección Promociones y Take Away -->
+    <section id="promos" class="py-14 sm:py-20 bg-espresso text-crema">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-9 reveal">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300 block mb-1.5">Página 9 · Carta 2026</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Promociones y Take Away</h2>
+          </div>
+          <p class="text-sm text-crema/70 max-w-md">Elegí tu combo para disfrutar en el salón o llamá para pasar a retirarlo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Promociones salón -->
+          <div class="lg:col-span-7 reveal bg-crema/5 border border-crema/15 rounded-3xl p-6 sm:p-7">
+            <h3 class="font-serif text-2xl font-semibold text-amber-200 mb-5">Promociones en salón</h3>
+            <ul class="space-y-3" id="promos-salon-list"></ul>
+          </div>
+
+          <!-- Combos Take Away -->
+          <div class="lg:col-span-5 reveal bg-verde border border-emerald-400/20 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-emerald-100 mb-1.5">Combos Take Away</h3>
+              <p class="text-xs text-emerald-100/75 mb-5">Para llamar, encargar y pasar a retirar rápido.</p>
+              <ul class="space-y-3" id="promos-takeaway-list"></ul>
+            </div>
+            <a
+              href="tel:+5492266612601"
+              class="mt-6 w-full inline-flex flex-col items-center justify-center py-3 px-4 rounded-2xl bg-terracota hover:bg-terracota-dark text-crema font-semibold text-sm transition shadow"
+            >
+              <span>Pedir por teléfono · 2266-612601</span>
+              <span class="text-[11px] font-normal text-crema/85">Solo llamadas</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Carta Digital Interactiva Completa -->
+    <section id="carta" class="py-14 sm:py-20 bg-arena border-y border-borde/90">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 reveal">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-terracota block mb-1.5">100% fiel a la carta 2026</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso tracking-tight">
+              Carta Digital Completa
+            </h2>
+          </div>
+          <span id="results-count" class="text-xs sm:text-sm font-semibold text-espresso/70 bg-crema px-3.5 py-1.5 rounded-full border border-borde self-start md:self-auto">
+            Cargando carta...
+          </span>
+        </div>
+
+        <!-- Buscador instantáneo -->
+        <div class="relative w-full max-w-lg mb-4 reveal">
+          <svg class="w-4 h-4 text-espresso/45 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="menu-search"
+            type="search"
+            placeholder="Buscar plato, ingrediente o etiqueta (ej: Sin T.A.C.C., Nuevo, Verdeo...)"
+            class="w-full pl-10 pr-4 py-3 rounded-full bg-crema border border-borde text-sm text-espresso placeholder:text-espresso/45 focus:outline-none focus:ring-2 focus:ring-terracota/40 focus:border-terracota transition shadow-sm"
+          />
+        </div>
+
+        <!-- Chips de categorías horizontales sticky debajo de la navbar -->
+        <div class="sticky top-16 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 bg-arena/95 backdrop-blur-sm border-b border-borde/70 mb-6">
+          <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Categorías de la carta"></div>
+        </div>
+
+        <!-- Aviso contextual (salsas, cocina, waffles) -->
+        <div id="contextual-notice" class="hidden mb-6"></div>
+
+        <!-- Contenedor de productos -->
+        <div id="menu-container" class="space-y-8"></div>
+
+        <!-- Estado vacío -->
+        <div id="menu-empty" class="hidden text-center py-12 bg-white rounded-3xl border border-borde mt-4">
+          <p class="font-serif text-xl text-espresso mb-1">No encontramos coincidencias</p>
+          <p class="text-sm text-espresso/65 mb-4">Probá con otra palabra o volvé a ver todas las categorías.</p>
+          <button id="reset-filters-btn" type="button" class="px-5 py-2 rounded-full bg-espresso text-crema text-sm font-medium hover:bg-terracota transition">Ver toda la carta</button>
+        </div>
+
+        <!-- Botón discreto Editor rápido de precios debajo de la carta -->
+        <div class="mt-10 text-center">
+          <button
+            id="open-price-editor-below"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-crema border border-borde text-xs font-semibold text-espresso/75 hover:text-terracota hover:border-terracota/40 transition"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Editor rápido de precios (Demo)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Sección Qué dicen los visitantes -->
+    <section id="resenas" class="py-14 sm:py-20 bg-crema">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8 reveal">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-terracota block mb-1.5">Google Maps</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso tracking-tight">
+            Qué dicen los visitantes
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-4 reveal bg-espresso text-crema rounded-3xl p-7 flex flex-col justify-between shadow-md">
+            <div>
+              <div class="flex items-end gap-2.5 mb-2">
+                <span class="font-serif text-6xl font-semibold leading-none">4,4</span>
+                <span class="text-crema/65 text-sm pb-1">/ 5</span>
+              </div>
+              <div class="flex items-center gap-1 mb-3 text-amber-400 text-lg" aria-label="4,4 de 5 estrellas">
+                <span>★</span><span>★</span><span>★</span><span>★</span><span class="text-crema/30">★</span>
+              </div>
+              <p class="text-sm text-crema/80 mb-5">Basado en <strong>1.129 reseñas</strong> reales en Google Maps.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-crema/10 border border-crema/15">Porciones abundantes</span>
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-crema/10 border border-crema/15">Precios razonables</span>
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-crema/10 border border-crema/15">Ambiente cálido</span>
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-crema/10 border border-crema/15">Atención rápida</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <article class="md:col-span-2 reveal bg-white rounded-3xl p-6 sm:p-8 border border-borde shadow-sm relative">
+              <span class="font-serif text-6xl text-terracota/15 leading-none absolute top-3 right-5 select-none">”</span>
+              <p class="text-xs font-bold uppercase tracking-wider text-terracota mb-2.5">Reseña real destacada</p>
+              <blockquote class="font-serif text-xl sm:text-2xl text-espresso leading-snug mb-3">
+                “Riquísimos postres para una merienda exquisita. Torta patagónica y selva negra. Parecía recién hecha.”
+              </blockquote>
+              <p class="text-xs text-espresso/55 font-medium">Visitante de Google Maps</p>
+            </article>
+
+            <article class="reveal bg-arena/70 rounded-3xl p-5 border border-borde">
+              <h3 class="font-serif text-lg font-semibold text-espresso mb-1.5">Café, pasteles y pizzas</h3>
+              <p class="text-sm text-espresso/75 leading-relaxed">
+                Los comensales resaltan las porciones abundantes, la variedad de la carta y los precios razonables.
+              </p>
+            </article>
+
+            <article class="reveal bg-arena/70 rounded-3xl p-5 border border-borde">
+              <h3 class="font-serif text-lg font-semibold text-espresso mb-1.5">Ambiente agradable</h3>
+              <p class="text-sm text-espresso/75 leading-relaxed">
+                Destacan el clima cálido del local y la atención rápida en el salón.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Sección Horarios, ubicación y contacto -->
+    <section id="horarios" class="py-14 sm:py-20 bg-arena border-t border-borde/90">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8 reveal">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-terracota block mb-1.5">Visitanos o llamá</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso tracking-tight">
+            Horarios, ubicación y contacto
+          </h2>
+        </div>
+
+        <!-- Dos tarjetas de teléfono diferenciadas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 reveal">
+          <!-- 1) Take Away (solo llamadas) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-terracota/30 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-terracota/15 text-terracota mb-2">Take Away · Solo llamadas</span>
+              <p class="font-serif text-2xl sm:text-3xl font-semibold text-espresso">2266-612601</p>
+              <p class="text-xs text-espresso/65 mt-1">Línea exclusiva para encargos y retiro en el local. Solo llamadas.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="tel:+5492266612601" class="flex-1 text-center py-2.5 px-4 rounded-full bg-terracota hover:bg-terracota-dark text-crema text-sm font-semibold transition">Llamar</a>
+              <button type="button" data-copy-phone="2266-612601" class="py-2.5 px-5 rounded-full bg-arena border border-borde text-espresso text-sm font-semibold hover:bg-borde/50 transition">Copiar</button>
+            </div>
+          </div>
+
+          <!-- 2) Salón / Consultas (fijo) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borde shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-verde/10 text-verde mb-2">Salón y consultas · Teléfono fijo</span>
+              <p class="font-serif text-2xl sm:text-3xl font-semibold text-espresso">02266 43-1067</p>
+              <p class="text-xs text-espresso/65 mt-1">Consultas generales y atención en el salón de Av. Gonzales Chaves 548.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="tel:+542266431067" class="flex-1 text-center py-2.5 px-4 rounded-full bg-espresso hover:bg-espresso-soft text-crema text-sm font-semibold transition">Llamar</a>
+              <button type="button" data-copy-phone="02266 43-1067" class="py-2.5 px-5 rounded-full bg-arena border border-borde text-espresso text-sm font-semibold hover:bg-borde/50 transition">Copiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Horarios completos -->
+            <div class="reveal bg-white rounded-3xl p-6 border border-borde shadow-sm">
+              <h3 class="font-serif text-2xl font-semibold text-espresso mb-3">Horario del local</h3>
+              <ul id="schedule-list" class="divide-y divide-borde/70 text-sm"></ul>
+            </div>
+
+            <!-- Recuadro separado Cocina y Waffles -->
+            <div class="reveal bg-white rounded-3xl p-6 border border-borde shadow-sm space-y-3">
+              <div class="p-3.5 rounded-2xl bg-arena border border-borde">
+                <p class="text-xs font-bold uppercase tracking-wider text-terracota mb-0.5">Horario de cocina</p>
+                <p class="text-sm font-semibold text-espresso">12:00–15:00 hs y 19:00–23:00 hs</p>
+                <p class="text-xs text-espresso/65 mt-0.5">Hasta 23:30 hs en verano (diciembre a marzo).</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-arena border border-borde">
+                <p class="text-xs font-bold uppercase tracking-wider text-verde mb-0.5">Waffles</p>
+                <p class="text-sm font-semibold text-espresso">A partir de las 16:00 hs</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal bg-white rounded-3xl p-3 border border-borde shadow-sm flex flex-col">
+            <div class="relative w-full h-[290px] sm:h-[360px] rounded-2xl overflow-hidden bg-arena flex-1">
+              <iframe
+                title="Mapa de La Estación en Av. Gonzales Chaves 548, Balcarce"
+                src="https://maps.google.com/maps?q=Av.%20Gonzales%20Chaves%20548,%20Balcarce,%20Buenos%20Aires&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                class="w-full h-full border-0"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="font-semibold text-espresso text-sm sm:text-base">Av. Gonzales Chaves 548, B7606 Balcarce</p>
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-arena border border-borde text-espresso/80">Consumo en el lugar</span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-arena border border-borde text-espresso/80">Para llevar</span>
+                </div>
+              </div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Av.+Gonzales+Chaves+548,+Balcarce,+Buenos+Aires"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-verde text-crema text-sm font-semibold hover:bg-verde-soft transition shrink-0"
+              >
+                Abrir en Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. Footer en espresso oscuro #261812 -->
+  <footer class="bg-espresso text-crema pt-12 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-crema/15">
+        <div>
+          <span class="font-serif text-2xl font-semibold block mb-2">La Estación</span>
+          <p class="text-sm text-crema/70">Av. Gonzales Chaves 548, B7606 Balcarce, Provincia de Buenos Aires</p>
+          <p class="text-sm text-crema/70 mt-1">Todos los días de 8:00 a 00:30 hs</p>
+        </div>
+
+        <div class="space-y-1.5 text-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-crema/50 mb-2">Teléfonos</p>
+          <p>Take Away <span class="text-crema/60">(solo llamadas)</span>: <a href="tel:+5492266612601" class="underline hover:text-amber-300 font-semibold">2266-612601</a></p>
+          <p>Salón y consultas <span class="text-crema/60">(fijo)</span>: <a href="tel:+542266431067" class="underline hover:text-amber-300 font-semibold">02266 43-1067</a></p>
+        </div>
+
+        <div class="md:text-right flex md:flex-col items-start md:items-end justify-center gap-2">
+          <a href="#carta" class="px-5 py-2.5 rounded-full bg-terracota hover:bg-terracota-dark text-crema text-sm font-semibold transition">Ver carta</a>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-crema/55">
+        <p>La Estación · Balcarce</p>
+        <p>Demo comercial basada en la carta 2026 de Instagram · Precios a confirmar</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cajón lateral: "Mi lista · Take Away" -->
+  <div id="list-drawer" class="drawer-backdrop fixed inset-0 z-50 bg-espresso/60 backdrop-blur-sm flex justify-end" role="dialog" aria-modal="true" aria-labelledby="list-drawer-title">
+    <div class="drawer-panel w-full max-w-md bg-crema h-full shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b border-borde flex items-center justify-between bg-arena/70">
+        <div>
+          <h2 id="list-drawer-title" class="font-serif text-xl font-semibold text-espresso">Mi lista · Take Away</h2>
+          <p class="text-xs text-espresso/65">Mirá tranquilo la carta, armá tu lista y dictásela cuando llames.</p>
+        </div>
+        <button id="close-list-btn" type="button" class="w-9 h-9 rounded-full hover:bg-borde/50 flex items-center justify-center text-espresso transition" aria-label="Cerrar mi lista">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div id="list-items-container" class="space-y-3"></div>
+
+        <div id="list-empty-state" class="text-center py-10 px-4 bg-white rounded-2xl border border-borde">
+          <p class="font-serif text-lg text-espresso mb-1">Tu lista está vacía</p>
+          <p class="text-xs text-espresso/65">Tocá "+ Sumar" en cualquier plato o combo para armar tu pedido y dictarlo por teléfono.</p>
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-borde bg-white space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-medium text-espresso/75">Total estimado</span>
+          <span id="list-subtotal-label" class="font-semibold text-espresso">Precios a confirmar por teléfono</span>
+        </div>
+
+        <a
+          href="tel:+5492266612601"
+          class="w-full flex flex-col items-center justify-center py-3 px-4 rounded-2xl bg-terracota hover:bg-terracota-dark text-crema transition shadow-sm"
+        >
+          <span class="text-sm font-bold">Llamar al Take Away · 2266-612601</span>
+          <span class="text-[11px] text-crema/85">Solo llamadas</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="copy-list-btn" type="button" class="py-2.5 rounded-full bg-espresso hover:bg-espresso-soft text-crema text-xs sm:text-sm font-semibold transition">Copiar lista</button>
+          <button id="clear-list-btn" type="button" class="py-2.5 rounded-full bg-arena border border-borde text-espresso text-xs sm:text-sm font-semibold hover:bg-borde/50 transition">Vaciar lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Editor rápido de precios (Demo) -->
+  <div id="price-editor-modal" class="drawer-backdrop fixed inset-0 z-[65] bg-espresso/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="price-editor-title">
+    <div class="bg-crema w-full max-w-2xl max-h-[88vh] rounded-3xl border border-borde shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-espresso text-crema px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="price-editor-title" class="font-serif text-lg font-semibold">Editor rápido de precios (Demo)</h3>
+          <p class="text-[11px] text-amber-200/90 mt-0.5 leading-snug">
+            Solo vista previa en este dispositivo: sirve para mostrar cómo se actualiza toda la carta en segundos. En la web final los precios se administran de forma centralizada.
+          </p>
+        </div>
+        <button id="close-price-editor" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-borde bg-arena/60 flex flex-col sm:flex-row gap-2 shrink-0">
+        <input id="editor-search" type="search" placeholder="Buscar plato en el editor..." class="flex-1 px-3.5 py-2 rounded-full bg-white border border-borde text-sm focus:outline-none focus:ring-2 focus:ring-terracota/40" />
+        <select id="editor-cat-filter" class="px-3.5 py-2 rounded-full bg-white border border-borde text-sm focus:outline-none focus:ring-2 focus:ring-terracota/40"></select>
+      </div>
+
+      <div id="price-editor-fields" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+      <div class="p-4 border-t border-borde bg-white flex flex-wrap gap-2 shrink-0">
+        <button id="save-demo-prices-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-terracota hover:bg-terracota-dark text-crema text-sm font-semibold transition">Aplicar y guardar en este dispositivo</button>
+        <button id="reset-demo-prices-btn" type="button" class="py-2.5 px-4 rounded-full bg-arena border border-borde text-espresso text-sm font-semibold hover:bg-borde/50 transition">Restablecer a vacío</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Botón flotante móvil (visible solo si hay ítems en Mi lista) -->
+  <div id="mobile-floating-bar" class="hidden md:hidden fixed bottom-4 left-4 right-4 z-40">
+    <button
+      id="floating-open-list-btn"
+      type="button"
+      class="w-full py-3.5 px-5 rounded-full bg-espresso text-crema shadow-xl border border-crema/15 flex items-center justify-between text-sm font-semibold"
+    >
+      <span id="floating-list-label">Mi lista (0)</span>
+      <span class="text-amber-300">Ver y llamar al Take Away →</span>
+    </button>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-espresso text-crema text-sm font-medium px-5 py-2.5 rounded-full shadow-xl border border-crema/10 whitespace-nowrap">
+    Listo
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'la_estacion_demo_prices_v1';
+
+    const PROMOS_SALON = [
+      { id: 'prm-1', name: 'Café con leche + porción de torta + exprimido', category: 'Promociones', subgroup: 'Salón', price: null },
+      { id: 'prm-2', name: 'Café con leche en tazón + porción de torta', category: 'Promociones', subgroup: 'Salón', price: null },
+      { id: 'prm-3', name: 'Café con leche + 1/2 tostado + exprimido + medialuna jamón y queso', category: 'Promociones', subgroup: 'Salón', price: null },
+      { id: 'prm-4', name: 'Café con leche + Tarta Bombón, tarta de coco o pastafrola + exprimido', category: 'Promociones', subgroup: 'Salón', price: null },
+      { id: 'prm-5', name: 'Café con leche + wafle jamón y queso + jugo de naranja', category: 'Promociones', subgroup: 'Salón', price: null },
+    ];
+
+    const PROMOS_TAKEAWAY = [
+      { id: 'tka-1', name: 'Vaso + 1/2 tostado', category: 'Promociones', subgroup: 'Take Away', price: null },
+      { id: 'tka-2', name: 'Vaso + porción de budín', category: 'Promociones', subgroup: 'Take Away', price: null },
+      { id: 'tka-3', name: 'Vaso + 2 medialunas', category: 'Promociones', subgroup: 'Take Away', price: null },
+      { id: 'tka-4', name: 'Vaso + 2 alfajores de maicena', category: 'Promociones', subgroup: 'Take Away', price: null },
+    ];
+
+    const CATEGORIES = [
+      'Todas',
+      'Pastas Caseras',
+      'Lomitos y Supremas',
+      'Milanesas',
+      'Carnes',
+      'Hamburguesas',
+      'Pizzas',
+      'Sándwiches',
+      'Ensaladas y Guarniciones',
+      'Cafetería y Waffles',
+      'Tortas, Postres y Licuados',
+      'Tragos, Vinos y Cervezas'
+    ];
+
+    // 100% de la carta real 2026 con price: null (sin inventar precios)
+    const MENU_ITEMS = [
+      // === 1. Pastas Caseras ===
+      { id: 'pas-raviolones', name: 'Raviolones', category: 'Pastas Caseras', subgroup: 'Pastas Caseras', price: null, desc: 'Acelga, muzzarella y ricota.' },
+      { id: 'pas-noquis', name: 'Ñoquis', category: 'Pastas Caseras', subgroup: 'Pastas Caseras', price: null, desc: '' },
+      { id: 'pas-canelones', name: 'Canelones', category: 'Pastas Caseras', subgroup: 'Pastas Caseras', price: null, desc: 'Verdura o jamón y queso, al huevo.' },
+      { id: 'pas-tallarines', name: 'Tallarines', category: 'Pastas Caseras', subgroup: 'Pastas Caseras', price: null, desc: '' },
+      { id: 'pas-sorrentinos', name: 'Sorrentinos', category: 'Pastas Caseras', subgroup: 'Pastas Caseras', price: null, desc: 'Jamón y muzzarella; calabaza y muzzarella; capresse.', tags: ['Los más pedidos', 'Imperdibles'] },
+
+      // === 2. Lomitos y Supremas ===
+      { id: 'lom-estacion', name: 'Lomito La Estación', category: 'Lomitos y Supremas', subgroup: 'Lomitos', price: null, desc: 'Lomo con jamón, queso, huevo y tomate.' },
+      { id: 'lom-agridulce', name: 'Lomito Agridulce', category: 'Lomitos y Supremas', subgroup: 'Lomitos', price: null, desc: 'Salsa BBQ, aceto y miel.', tags: ['¿Lo probaste?'] },
+      { id: 'lom-mostaza', name: 'Lomito a la mostaza', category: 'Lomitos y Supremas', subgroup: 'Lomitos', price: null, desc: 'Crema de mostaza.' },
+      { id: 'lom-clasico', name: 'Lomito clásico', category: 'Lomitos y Supremas', subgroup: 'Lomitos', price: null, desc: 'Jamón y queso.' },
+      { id: 'lom-verdeo', name: 'Lomito al Verdeo', category: 'Lomitos y Supremas', subgroup: 'Lomitos', price: null, desc: 'Salsa de crema al verdeo.', tags: ['El favorito'] },
+
+      { id: 'sup-estacion', name: 'Suprema grillé La Estación', category: 'Lomitos y Supremas', subgroup: 'Supremas', price: null, desc: 'Pechuga de pollo, queso tybo, jamón, huevo y tomate.' },
+      { id: 'sup-salsa', name: 'Suprema grillé Salsa', category: 'Lomitos y Supremas', subgroup: 'Supremas', price: null, desc: 'Salsa de verdeo o mostaza.' },
+      { id: 'sup-clasica', name: 'Suprema grillé Clásica', category: 'Lomitos y Supremas', subgroup: 'Supremas', price: null, desc: 'Tomate y orégano.' },
+
+      // === 3. Milanesas ===
+      { id: 'mil-napo', name: 'Milanesa Napolitana', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne de ternera, jamón, queso, salsa de tomate y orégano.', tags: ['Más vendida'] },
+      { id: 'mil-caballo', name: 'Milanesa a Caballo', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne o pollo y 2 huevos.' },
+      { id: 'mil-nicoletto', name: 'Milanesa Nicoletto', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne o pollo, queso cheddar, queso tybo, panceta ahumada, cebolla morada y ají molido.' },
+      { id: 'mil-4quesos', name: 'Milanesa 4 Quesos', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne o pollo, muzzarella, danbo, parmesano y roquefort.' },
+      { id: 'mil-liviana', name: 'Milanesa Liviana', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne o pollo, queso tybo, tomate y rúcula.' },
+      { id: 'mil-roquefort', name: 'Milanesa al Roquefort', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne o pollo, salsa roquefort.' },
+      { id: 'mil-estacion', name: 'Milanesa La Estación', category: 'Milanesas', subgroup: 'Milanesas', price: null, desc: 'Carne o pollo, jamón cocido, queso tybo, tomate, huevo y orégano.' },
+
+      // === 4. Carnes ===
+      { id: 'car-chu-clas', name: 'Chuletas Clásicas', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Cerdo con puré de papas.' },
+      { id: 'car-chu-est', name: 'Chuletas La Estación', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Cerdo con papas al verdeo.' },
+      { id: 'car-chu-rioj', name: 'Chuletas a la Riojana', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Cerdo o carne de ternera.' },
+      { id: 'car-chu-promo', name: 'Chuleta + papas + huevo', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Promoción especial de cocina.', tags: ['Promoción'] },
+      { id: 'car-bond-salsa', name: 'Bondiola de cerdo', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Salsa agridulce o mostaza con papas.' },
+      { id: 'car-bond-clas', name: 'Bondiola de cerdo clásica', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Jamón y queso.' },
+      { id: 'car-bond-est', name: 'Bondiola de cerdo La Estación', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Jamón, queso, tomate y huevo a la plancha.' },
+      { id: 'car-asado', name: 'Asado en tiras', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Papas o ensalada 2 ingredientes.' },
+      { id: 'car-merluza', name: 'Crocante de Merluza', category: 'Carnes', subgroup: 'Carnes', price: null, desc: 'Papas, puré o ensalada 2 ingredientes.' },
+
+      // === 5. Hamburguesas (incluye subgrupo Sin T.A.C.C.) ===
+      { id: 'ham-cheddar', name: 'Hamburguesa Cheddar Bacon', category: 'Hamburguesas', subgroup: 'Hamburguesas', price: null, desc: 'Medallón de carne Super!, panceta, cebolla caramelizada, cheddar.', tags: ['Nueva'] },
+      { id: 'ham-completa', name: 'Hamburguesa Completa', category: 'Hamburguesas', subgroup: 'Hamburguesas', price: null, desc: 'Jamón, queso, lechuga, tomate y huevo.' },
+      { id: 'ham-bbq', name: 'Hamburguesa BBQ', category: 'Hamburguesas', subgroup: 'Hamburguesas', price: null, desc: 'Cheddar, barbacoa, morrón asado, cebolla morada, huevo.', tags: ['La elegida'] },
+      { id: 'ham-clasica', name: 'Hamburguesa Clásica', category: 'Hamburguesas', subgroup: 'Hamburguesas', price: null, desc: 'Jamón, queso y tomate.' },
+      { id: 'ham-veggie', name: 'Hamburguesa Vegetariana', category: 'Hamburguesas', subgroup: 'Hamburguesas', price: null, desc: 'Medallón de vegetales, queso tybo, tomate, lechuga y huevo.' },
+      { id: 'ham-estacion', name: 'Hamburguesa La Estación', category: 'Hamburguesas', subgroup: 'Hamburguesas', price: null, desc: 'Doble medallón de carne Super!, jamón, queso, huevo, lechuga y cebolla morada.' },
+
+      { id: 'ham-st-clasica', name: 'Clásica', category: 'Hamburguesas', subgroup: 'Hamburguesas Sin T.A.C.C.', price: null, desc: 'Medallón de carne Super!, panceta, queso y tomate.', tags: ['Sin T.A.C.C.'] },
+      { id: 'ham-st-completa', name: 'Completa', category: 'Hamburguesas', subgroup: 'Hamburguesas Sin T.A.C.C.', price: null, desc: 'Medallón de carne Super!, panceta, queso, lechuga, tomate y huevo.', tags: ['Sin T.A.C.C.'] },
+      { id: 'ham-st-estacion', name: 'La Estación', category: 'Hamburguesas', subgroup: 'Hamburguesas Sin T.A.C.C.', price: null, desc: 'Doble medallón de carne Super!, panceta, queso, lechuga, tomate, huevo y cebolla.', tags: ['Sin T.A.C.C.'] },
+
+      // === 6. Pizzas (variantes: Porción / 8 Porciones) ===
+      { id: 'piz-napo', name: 'Napolitana', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: '', isPizza: true },
+      { id: 'piz-estacion', name: 'La Estación', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: 'Muzzarella, jamón crudo, rúcula y parmesano.', isPizza: true },
+      { id: 'piz-calabresa', name: 'Calabresa', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: 'Muzzarella, longaniza y aceitunas.', isPizza: true },
+      { id: 'piz-muzza', name: 'Muzzarella', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: 'Salsa de tomate, muzzarella y orégano.', isPizza: true },
+      { id: 'piz-capresse', name: 'Capresse', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: 'Muzzarella, tomate, albahaca y oliva.', isPizza: true },
+      { id: 'piz-4quesos', name: '4 Quesos', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: '', isPizza: true },
+      { id: 'piz-bomba', name: 'Bomba', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: 'Muzzarella, panceta, huevo a la plancha y morrón.', isPizza: true },
+      { id: 'piz-fugazetta', name: 'Fugazetta', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: '', isPizza: true, tags: ['Nueva'] },
+      { id: 'piz-especial', name: 'Especial', category: 'Pizzas', subgroup: 'Pizzas (Porción / 8 Porciones)', price: null, price8: null, desc: 'Salsa de tomate, muzzarella, jamón y morrones.', isPizza: true },
+
+      // === 7. Sándwiches (Opciones 1 a 15) ===
+      { id: 'san-1', name: 'Opción 1', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Pollo desmenuzado, queso parmesano, lechuga, rúcula y salsa caesar.' },
+      { id: 'san-2', name: 'Opción 2', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Bondiola desmenuzada, queso tybo y salsa criolla.' },
+      { id: 'san-3', name: 'Opción 3', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Lechuga, rúcula, tomates cherry, queso azul, queso crema y olivas negras.' },
+      { id: 'san-4', name: 'Opción 4', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Jamón crudo, queso tybo, rúcula, tomates cherry, queso parmesano y oliva.' },
+      { id: 'san-5', name: 'Opción 5', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Lomito finas hierbas, morrón, queso tybo, rúcula y oliva.' },
+      { id: 'san-6', name: 'Opción 6', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Bondiola de cerdo, jamón cocido, queso tybo, tomate y huevo a la plancha.' },
+      { id: 'san-7', name: 'Opción 7', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Bondiola de cerdo, jamón cocido y queso tybo.' },
+      { id: 'san-8', name: 'Opción 8', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Jamón crudo y queso tybo.' },
+      { id: 'san-9', name: 'Opción 9', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Jamón cocido y queso tybo.' },
+      { id: 'san-10', name: 'Opción 10', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Jamón cocido, queso tybo, lechuga, tomate y huevo duro.' },
+      { id: 'san-11', name: 'Opción 11', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Vegetales: cebolla caramelizada, zucchini, zanahoria, berenjena, huevo y queso tybo.' },
+      { id: 'san-12', name: 'Opción 12', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Vegetales: cebolla caramelizada, zucchini, zanahoria, berenjena, huevo y queso tybo.' },
+      { id: 'san-13', name: 'Opción 13', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Bondiola desmenuzada, cheddar, queso tybo, morrón asado.', tags: ['Nuevo'] },
+      { id: 'san-14', name: 'Opción 14', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Bondiola desmenuzada, cherry confitados, rúcula, queso azul.', tags: ['Nuevo'] },
+      { id: 'san-15', name: 'Opción 15', category: 'Sándwiches', subgroup: 'Sándwiches (Opciones 1 a 15)', price: null, desc: 'Pollo, panceta, queso tybo, ciruelas deshidratadas.' },
+
+      // === 8. Ensaladas y Guarniciones ===
+      { id: 'ens-2ing', name: '2 Ingredientes', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Lechuga y tomate o tomate y cebolla; zanahoria y huevo; tomate y huevo; zanahoria y choclo; rúcula y parmesano.' },
+      { id: 'ens-3ing', name: '3 Ingredientes', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Rúcula, parmesano y cherry; tomate, arvejas y huevo; atún con lechuga, zanahoria y cebolla.' },
+      { id: 'ens-capresse', name: 'Capresse', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Tomate, queso tybo, albahaca.' },
+      { id: 'ens-primavera', name: 'Primavera', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Lechuga, queso tybo, tomate, pollo, jamón cocido, nueces, mayonesa.' },
+      { id: 'ens-serrana', name: 'Serrana', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Rúcula, crudo, aceitunas negras, cherry.', tags: ['Nueva'] },
+      { id: 'ens-caesar', name: 'Caesar', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Lechuga, croutones, salsa caesar, pollo, parmesano.', tags: ['Imperdible'] },
+      { id: 'ens-estacion', name: 'La Estación', category: 'Ensaladas y Guarniciones', subgroup: 'Ensaladas', price: null, desc: 'Jamón, queso, lechuga, palmitos, aceitunas, cubos de panceta.', tags: ['Recomendada'] },
+
+      { id: 'gua-pure', name: 'Puré de papas', category: 'Ensaladas y Guarniciones', subgroup: 'Guarniciones y Tartas', price: null, desc: '' },
+      { id: 'gua-baston', name: 'Papas bastón', category: 'Ensaladas y Guarniciones', subgroup: 'Guarniciones y Tartas', price: null, desc: '' },
+      { id: 'gua-parmesano', name: 'Papas fritas con salsa y parmesano', category: 'Ensaladas y Guarniciones', subgroup: 'Guarniciones y Tartas', price: null, desc: '' },
+      { id: 'gua-verdeo', name: 'Papas fritas c/ salsa de verdeo', category: 'Ensaladas y Guarniciones', subgroup: 'Guarniciones y Tartas', price: null, desc: '', tags: ['Nueva'] },
+      { id: 'gua-cheddar', name: 'Papas fritas c/ salsa cheddar', category: 'Ensaladas y Guarniciones', subgroup: 'Guarniciones y Tartas', price: null, desc: '', tags: ['Nueva'] },
+      { id: 'gua-tarteletas', name: 'Tarteletas', category: 'Ensaladas y Guarniciones', subgroup: 'Guarniciones y Tartas', price: null, desc: 'Verduras o pollo, individuales.' },
+
+      { id: 'ent-picada', name: 'Picada para 3 personas', category: 'Ensaladas y Guarniciones', subgroup: 'Entradas y Picadas', price: null, desc: 'Salamito, bondiola, jamón cocido, queso mar del plata, aceitunas, lomito a las finas hierbas y tomates cherry.' },
+      { id: 'ent-gramajo', name: 'Revuelto gramajo', category: 'Ensaladas y Guarniciones', subgroup: 'Entradas y Picadas', price: null, desc: '' },
+      { id: 'ent-empanadas', name: 'Empanadas caseras', category: 'Ensaladas y Guarniciones', subgroup: 'Entradas y Picadas', price: null, desc: 'Carne, jamón y queso y capresse.' },
+
+      { id: 'inf-panchos-pay', name: 'Super panchos + papas pay', category: 'Ensaladas y Guarniciones', subgroup: 'Menú Infantil', price: null, desc: '' },
+      { id: 'inf-patitas', name: 'Patitas de Pollo con fritas', category: 'Ensaladas y Guarniciones', subgroup: 'Menú Infantil', price: null, desc: '' },
+      { id: 'inf-panchos', name: 'Super panchos', category: 'Ensaladas y Guarniciones', subgroup: 'Menú Infantil', price: null, desc: '' },
+
+      // === 9. Cafetería y Waffles ===
+      { id: 'caf-pocillo', name: 'Café pocillo', category: 'Cafetería y Waffles', subgroup: 'Café Clásico', price: null, desc: '' },
+      { id: 'caf-mediano', name: 'Café mediano', category: 'Cafetería y Waffles', subgroup: 'Café Clásico', price: null, desc: '' },
+      { id: 'caf-doble', name: 'Café doble', category: 'Cafetería y Waffles', subgroup: 'Café Clásico', price: null, desc: '' },
+      { id: 'caf-tazon', name: 'Café en tazón', category: 'Cafetería y Waffles', subgroup: 'Café Clásico', price: null, desc: '' },
+
+      { id: 'caf-helado', name: 'Café helado La Estación', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-irlandes', name: 'Café Irlandés', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-affogato', name: 'Affogato', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-tonic', name: 'Coffee tonic', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-frapp', name: 'Frappuccino', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-crema', name: 'Café con crema', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-cap-ch', name: 'Capuccino chico', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+      { id: 'caf-cap-db', name: 'Capuccino doble', category: 'Cafetería y Waffles', subgroup: 'Especiales', price: null, desc: '' },
+
+      { id: 'cho-sub', name: 'Submarino', category: 'Cafetería y Waffles', subgroup: 'Chocolates', price: null, desc: '' },
+      { id: 'cho-choc', name: 'Chocolatada', category: 'Cafetería y Waffles', subgroup: 'Chocolates', price: null, desc: '' },
+
+      { id: 'te-solo', name: 'Té', category: 'Cafetería y Waffles', subgroup: 'Té e Infusiones', price: null, desc: '' },
+      { id: 'te-limon', name: 'Té con limón', category: 'Cafetería y Waffles', subgroup: 'Té e Infusiones', price: null, desc: '' },
+      { id: 'te-var', name: 'Té variedades', category: 'Cafetería y Waffles', subgroup: 'Té e Infusiones', price: null, desc: '' },
+      { id: 'te-leche', name: 'Té con leche', category: 'Cafetería y Waffles', subgroup: 'Té e Infusiones', price: null, desc: '' },
+      { id: 'te-mate', name: 'Mate cocido', category: 'Cafetería y Waffles', subgroup: 'Té e Infusiones', price: null, desc: '' },
+      { id: 'te-mate-leche', name: 'Mate cocido con leche', category: 'Cafetería y Waffles', subgroup: 'Té e Infusiones', price: null, desc: '' },
+
+      { id: 'aco-med', name: 'Medialunas', category: 'Cafetería y Waffles', subgroup: 'Para Acompañar', price: null, desc: '' },
+      { id: 'aco-med-jyq', name: 'Medialunas JyQ', category: 'Cafetería y Waffles', subgroup: 'Para Acompañar', price: null, desc: '' },
+      { id: 'aco-tostadas', name: 'Tostadas (3 unidades)', category: 'Cafetería y Waffles', subgroup: 'Para Acompañar', price: null, desc: '' },
+      { id: 'aco-merm', name: 'Mermelada porción', category: 'Cafetería y Waffles', subgroup: 'Para Acompañar', price: null, desc: '' },
+      { id: 'aco-qcrema', name: 'Queso crema porción', category: 'Cafetería y Waffles', subgroup: 'Para Acompañar', price: null, desc: '' },
+
+      { id: 'dys-waf-oreo', name: 'Waffles Oreo', category: 'Cafetería y Waffles', subgroup: 'Dulces y Salados', price: null, desc: 'Waffles disponibles a partir de las 16 hs.' },
+      { id: 'dys-waf-fruta', name: 'Waffles Fruta', category: 'Cafetería y Waffles', subgroup: 'Dulces y Salados', price: null, desc: 'Waffles disponibles a partir de las 16 hs.' },
+      { id: 'dys-waf-salado', name: 'Waffles Salado', category: 'Cafetería y Waffles', subgroup: 'Dulces y Salados', price: null, desc: 'Waffles disponibles a partir de las 16 hs.' },
+      { id: 'dys-maicena', name: 'Alfajores de maicena', category: 'Cafetería y Waffles', subgroup: 'Dulces y Salados', price: null, desc: '' },
+      { id: 'dys-medio-tost', name: '1/2 Tostado', category: 'Cafetería y Waffles', subgroup: 'Dulces y Salados', price: null, desc: '' },
+      { id: 'dys-tostado', name: 'Tostado', category: 'Cafetería y Waffles', subgroup: 'Dulces y Salados', price: null, desc: '' },
+
+      { id: 'bef-naranja', name: 'Exprimido de Naranja', category: 'Cafetería y Waffles', subgroup: 'Bebidas Frías', price: null, desc: '' },
+      { id: 'bef-milkshake', name: 'Milkshake', category: 'Cafetería y Waffles', subgroup: 'Bebidas Frías', price: null, desc: 'Frutilla, Oreo y dulce de leche.' },
+      { id: 'bef-icelatte', name: 'Ice Latte', category: 'Cafetería y Waffles', subgroup: 'Bebidas Frías', price: null, desc: 'Vainilla - caramelo.' },
+      { id: 'bef-limonada', name: 'Limonada', category: 'Cafetería y Waffles', subgroup: 'Bebidas Frías', price: null, desc: '' },
+
+      // === 10. Tortas, Postres y Licuados ===
+      { id: 'tor-patagonia', name: 'Patagonia', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-selva', name: 'Selva Negra', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-cheesecake', name: 'Cheesecake de Frutos rojos', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-lemon', name: 'Lemon Pie', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-balcarce', name: 'Postre tipo Balcarce', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-estacion', name: 'Torta La Estación', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-bombon', name: 'Tarta Bombón', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-crumble', name: 'Crumble de Manzana', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-brownie', name: 'Brownie', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-chocotorta', name: 'Chocotorta', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-brazo', name: 'Brazo Gitano', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-coco', name: 'Tarta de Coco', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-frutilla', name: 'Tarta de Frutilla', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+      { id: 'tor-pastafrola', name: 'Pastafrola', category: 'Tortas, Postres y Licuados', subgroup: 'Tortas y Tartas', price: null, desc: '' },
+
+      { id: 'pos-balcarce', name: 'Postre de Balcarce', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: 'Dulce de leche, crema chantilly, pionono, azúcar impalpable, merengue, coco.', tags: ['Receta original'] },
+      { id: 'pos-copa', name: 'Copa helada', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: 'Dos sabores.' },
+      { id: 'pos-flan', name: 'Flan casero', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: 'Crema o dulce de leche.' },
+      { id: 'pos-duraznos', name: 'Duraznos con crema y/o dulce de leche', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: '' },
+      { id: 'pos-ens', name: 'Ensalada de frutas', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: '' },
+      { id: 'pos-ens-hel', name: 'Ensalada de frutas con helado', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: '' },
+      { id: 'pos-amer', name: 'Copa americana con salsa de frutos rojos', category: 'Tortas, Postres y Licuados', subgroup: 'Postres', price: null, desc: '' },
+
+      { id: 'lic-agua', name: 'Licuados al agua', category: 'Tortas, Postres y Licuados', subgroup: 'Licuados', price: null, desc: 'Ananá o frutilla.' },
+      { id: 'lic-leche', name: 'Licuados con leche', category: 'Tortas, Postres y Licuados', subgroup: 'Licuados', price: null, desc: 'Banana o durazno.' },
+      { id: 'lic-comb', name: 'Licuados combinados', category: 'Tortas, Postres y Licuados', subgroup: 'Licuados', price: null, desc: 'Frutilla, durazno, naranja, banana frutilla c/ leche; frutilla o ananá.' },
+
+      // === 11. Tragos, Vinos y Cervezas ===
+      { id: 'trg-fernet', name: 'Fernet Branca c/ Coca-Cola', category: 'Tragos, Vinos y Cervezas', subgroup: 'Tragos con alcohol', price: null, desc: '' },
+      { id: 'trg-gin', name: 'Gin tonic', category: 'Tragos, Vinos y Cervezas', subgroup: 'Tragos con alcohol', price: null, desc: '' },
+      { id: 'trg-campari', name: 'Campari con naranja', category: 'Tragos, Vinos y Cervezas', subgroup: 'Tragos con alcohol', price: null, desc: '' },
+      { id: 'trg-gancia', name: 'Gancia tradicional', category: 'Tragos, Vinos y Cervezas', subgroup: 'Tragos con alcohol', price: null, desc: '' },
+      { id: 'trg-daiquiri', name: 'Daiquiris', category: 'Tragos, Vinos y Cervezas', subgroup: 'Tragos con alcohol', price: null, desc: 'Frutilla, durazno, ananá, mixtos.' },
+      { id: 'trg-donpedro', name: 'Don Pedro', category: 'Tragos, Vinos y Cervezas', subgroup: 'Tragos con alcohol', price: null, desc: '' },
+
+      { id: 'vin-lopez', name: 'López Malbec 375cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Vinos', price: null, desc: '' },
+      { id: 'vin-chac-m', name: 'Chacabuco Malbec 750cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Vinos', price: null, desc: '' },
+      { id: 'vin-chac-ch', name: 'Chacabuco Chenin dulce 750cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Vinos', price: null, desc: '' },
+      { id: 'vin-estancia', name: 'Estancia Mendoza Merlot / Malbec 750cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Vinos', price: null, desc: '' },
+      { id: 'vin-haroldos', name: 'Los Haroldos State Malbec 750cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Vinos', price: null, desc: '' },
+      { id: 'vin-santajulia', name: 'Santa Julia Dulce Natural 750cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Vinos', price: null, desc: '' },
+
+      { id: 'cer-spg-330', name: 'Stella Pure Gold porrón 330cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-michelob', name: 'Michelob porrón', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-corona-330', name: 'Corona porrón 330cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-andes-473', name: 'Andes lata 473cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-brahma-473', name: 'Brahma lata 473cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-stella-473', name: 'Stella Artois lata 473cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-stella-330', name: 'Stella Artois lata 330cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-corona-710', name: 'Corona 710cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-patagonia-710', name: 'Patagonia 710cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-andes-1l', name: 'Andes Rubia 1Lt', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-quilmes-473', name: 'Quilmes lata 473cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-brahma-1l', name: 'Brahma 1Lt', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-qstout-473', name: 'Quilmes Stout lata 473cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-quilmes-1l', name: 'Quilmes 1Lt', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-egalicia', name: 'Estrella Galicia lata', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-qstout-1l', name: 'Quilmes Stout 1Lt', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-rabieta-473', name: 'Rabieta lata 473cc', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+      { id: 'cer-stella-1l', name: 'Stella Artois 1Lt', category: 'Tragos, Vinos y Cervezas', subgroup: 'Cervezas', price: null, desc: '' },
+    ];
+
+    let activeCategory = 'Todas';
+    let searchQuery = '';
+    // list: key -> { id, name, variant, qty, note }
+    let myList = {};
+
+    const formatARS = (num) => '$ ' + Number(num).toLocaleString('es-AR');
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function copyText(text, successMsg = 'Copiado') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function findAnyItem(id) {
+      return (
+        MENU_ITEMS.find(i => i.id === id) ||
+        PROMOS_SALON.find(i => i.id === id) ||
+        PROMOS_TAKEAWAY.find(i => i.id === id)
+      );
+    }
+
+    function getItemPrice(item, variant = '') {
+      if (!item) return null;
+      if (item.isPizza && variant === '8 Porciones') {
+        return typeof item.price8 === 'number' ? item.price8 : null;
+      }
+      return typeof item.price === 'number' ? item.price : null;
+    }
+
+    // Cargar precios guardados en localStorage (demo)
+    function loadSavedDemoPrices() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        [...MENU_ITEMS, ...PROMOS_SALON, ...PROMOS_TAKEAWAY].forEach(item => {
+          if (map[item.id]) {
+            item.price = map[item.id].price ?? null;
+            if (item.isPizza) item.price8 = map[item.id].price8 ?? null;
+          }
+        });
+      } catch (e) {
+        // Ignorar errores de almacenamiento
+      }
+    }
+
+    function persistDemoPrices() {
+      try {
+        const map = {};
+        [...MENU_ITEMS, ...PROMOS_SALON, ...PROMOS_TAKEAWAY].forEach(item => {
+          if (item.price !== null || (item.isPizza && item.price8 !== null)) {
+            map[item.id] = { price: item.price };
+            if (item.isPizza) map[item.id].price8 = item.price8;
+          }
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {
+        // Ignorar
+      }
+    }
+
+    // 1. Badges dinámicos en vivo (hora real Argentina)
+    function updateLiveBadgesAndSchedule() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('es-AR', {
+        timeZone: 'America/Argentina/Buenos_Aires',
+        hour: '2-digit',
+        minute: '2-digit',
+        month: 'numeric',
+        weekday: 'long',
+        hour12: false
+      });
+      const parts = fmt.formatToParts(now);
+      const hour = parseInt(parts.find(p => p.type === 'hour').value, 10) % 24;
+      const minute = parseInt(parts.find(p => p.type === 'minute').value, 10);
+      const month = parseInt(parts.find(p => p.type === 'month').value, 10);
+      const weekday = parts.find(p => p.type === 'weekday').value.toLowerCase();
+      const mins = hour * 60 + minute;
+
+      // Verano: diciembre (12) a marzo (3)
+      const isSummer = month === 12 || month <= 3;
+
+      // a) Local: 8:00 a 00:30
+      const localOpen = mins >= 8 * 60 || mins < 30;
+      const textLocal = document.getElementById('text-local');
+      const dotLocal = document.getElementById('dot-local');
+      const badgeLocal = document.getElementById('badge-local');
+      if (localOpen) {
+        textLocal.textContent = 'Local: Abierto ahora · hasta 00:30';
+        dotLocal.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+        badgeLocal.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-verde/90 text-emerald-100 border border-emerald-400/30 backdrop-blur-sm';
+      } else {
+        textLocal.textContent = 'Local: Cerrado ahora · abre 8:00';
+        dotLocal.className = 'w-2 h-2 rounded-full bg-amber-400';
+        badgeLocal.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-900/80 text-amber-100 border border-amber-400/30 backdrop-blur-sm';
+      }
+
+      // b) Cocina: 12:00-15:00 y 19:00-23:00 (hasta 23:30 en verano)
+      const kitchenCloseMin = isSummer ? 23 * 60 + 30 : 23 * 60;
+      const kitchenOpen = (mins >= 12 * 60 && mins < 15 * 60) || (mins >= 19 * 60 && mins < kitchenCloseMin);
+      const textCocina = document.getElementById('text-cocina');
+      const dotCocina = document.getElementById('dot-cocina');
+      if (kitchenOpen) {
+        textCocina.textContent = 'Cocina: Abierta ahora · hasta 23:30 en verano';
+        dotCocina.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+      } else {
+        const nextK = mins < 12 * 60 ? '12:00' : (mins < 19 * 60 ? '19:00' : '12:00');
+        textCocina.textContent = `Cocina: Cerrada · abre ${nextK} (hasta 23:30 en verano)`;
+        dotCocina.className = 'w-2 h-2 rounded-full bg-amber-300';
+      }
+
+      // c) Waffles: desde las 16:00 hs
+      const wafflesOpen = mins >= 16 * 60 || mins < 30;
+      const textWaffles = document.getElementById('text-waffles');
+      const dotWaffles = document.getElementById('dot-waffles');
+      if (wafflesOpen) {
+        textWaffles.textContent = 'Waffles: Disponibles ahora';
+        dotWaffles.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+      } else {
+        textWaffles.textContent = 'Waffles: Desde las 16 hs';
+        dotWaffles.className = 'w-2 h-2 rounded-full bg-amber-300';
+      }
+
+      // Tabla de horarios lunes a domingo resaltando hoy
+      const days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+      document.getElementById('schedule-list').innerHTML = days.map(d => {
+        const isToday = weekday.includes(d.slice(0, 3));
+        const label = d.charAt(0).toUpperCase() + d.slice(1);
+        return `
+          <li class="flex items-center justify-between py-2.5 ${isToday ? 'font-bold text-terracota' : 'text-espresso/80'}">
+            <span class="flex items-center gap-2">
+              ${label}
+              ${isToday ? '<span class="text-[10px] uppercase tracking-wider bg-terracota/15 text-terracota px-2 py-0.5 rounded-full">Hoy</span>' : ''}
+            </span>
+            <span>8:00 a 00:30 hs</span>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // 2. Render Promociones
+    function renderPromos() {
+      const renderList = (arr, targetId, btnCls) => {
+        document.getElementById(targetId).innerHTML = arr.map(p => `
+          <li class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-black/15 border border-white/10">
+            <span class="text-sm text-crema leading-snug">${p.name}</span>
+            <button type="button" data-quick-add="${p.id}" class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full transition ${btnCls}">+ Sumar</button>
+          </li>
+        `).join('');
+      };
+      renderList(PROMOS_SALON, 'promos-salon-list', 'bg-terracota hover:bg-terracota-dark text-crema');
+      renderList(PROMOS_TAKEAWAY, 'promos-takeaway-list', 'bg-crema/15 hover:bg-crema text-crema hover:text-espresso border border-crema/20');
+    }
+
+    // 3. Render Categorías y Carta
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            type="button"
+            data-cat="${cat}"
+            role="tab"
+            aria-selected="${active}"
+            class="cat-tab shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition border ${
+              active
+                ? 'bg-terracota text-crema border-terracota shadow-sm'
+                : 'bg-crema text-espresso/80 border-borde hover:border-espresso/40'
+            }"
+          >${cat}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategoryTabs();
+          renderMenu();
+        });
+      });
+    }
+
+    function renderContextualNotice() {
+      const box = document.getElementById('contextual-notice');
+      if (activeCategory === 'Pastas Caseras') {
+        box.className = 'mb-6 p-4 rounded-2xl bg-white border border-terracota/30 text-sm text-espresso';
+        box.innerHTML = `
+          <p class="font-semibold text-terracota mb-2">Salsas disponibles para tus pastas:</p>
+          <p class="text-xs sm:text-sm text-espresso/80">Salsa rosa | Crema | Filetto | Bolognesa | Roquefort</p>
+        `;
+      } else if (activeCategory === 'Cafetería y Waffles') {
+        box.className = 'mb-6 px-4 py-3 rounded-2xl bg-verde text-emerald-100 text-xs sm:text-sm font-medium';
+        box.innerHTML = `Waffles disponibles a partir de las 16 hs.`;
+      } else {
+        box.className = 'hidden';
+        box.innerHTML = '';
+      }
+    }
+
+    function getTagBadge(tag) {
+      if (tag === 'Sin T.A.C.C.') {
+        return `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-verde text-emerald-100">${tag}</span>`;
+      }
+      if (tag === 'Nueva' || tag === 'Nuevo' || tag === 'Promoción') {
+        return `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-terracota text-crema">${tag}</span>`;
+      }
+      return `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-terracota/15 text-terracota">${tag}</span>`;
+    }
+
+    function renderMenu() {
+      renderContextualNotice();
+      const container = document.getElementById('menu-container');
+      const empty = document.getElementById('menu-empty');
+      const countEl = document.getElementById('results-count');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = activeCategory === 'Todas' || item.category === activeCategory;
+        const matchQ = !q ||
+          item.name.toLowerCase().includes(q) ||
+          (item.desc && item.desc.toLowerCase().includes(q)) ||
+          item.category.toLowerCase().includes(q) ||
+          item.subgroup.toLowerCase().includes(q) ||
+          (item.tags && item.tags.some(t => t.toLowerCase().includes(q)));
+        return matchCat && matchQ;
+      });
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'ítem' : 'ítems'}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const grouped = {};
+      filtered.forEach(item => {
+        const key = `${item.category}|||${item.subgroup}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(item);
+      });
+
+      container.innerHTML = Object.entries(grouped).map(([key, items]) => {
+        const [cat, sub] = key.split('|||');
+        return `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-borde pb-1.5">
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">${sub}</h3>
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-espresso/50">${cat}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${items.map(item => {
+                const tagsHtml = (item.tags || []).map(getTagBadge).join('');
+                let priceHtml;
+                if (item.isPizza) {
+                  const p1 = item.price !== null ? formatARS(item.price) : 'Consultar';
+                  const p8 = item.price8 !== null ? formatARS(item.price8) : 'Consultar';
+                  priceHtml = `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-arena border border-borde text-espresso/80 whitespace-nowrap">${p1} / ${p8}</span>`;
+                } else {
+                  priceHtml = item.price !== null
+                    ? `<span class="font-semibold text-sm text-espresso whitespace-nowrap">${formatARS(item.price)}</span>`
+                    : `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-arena border border-borde text-espresso/75 whitespace-nowrap">Consultar</span>`;
+                }
+
+                const actionHtml = item.isPizza
+                  ? `<div class="flex items-center gap-1.5">
+                       <button type="button" data-add="${item.id}" data-variant="Porción" class="add-item-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso text-crema hover:bg-terracota transition">+ Porción</button>
+                       <button type="button" data-add="${item.id}" data-variant="8 Porciones" class="add-item-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-arena border border-borde text-espresso hover:bg-terracota hover:text-crema hover:border-terracota transition">+ 8 Porciones</button>
+                     </div>`
+                  : `<button type="button" data-add="${item.id}" class="add-item-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-espresso text-crema hover:bg-terracota transition">+ Sumar</button>`;
+
+                return `
+                  <article class="bg-white rounded-2xl p-4 border border-borde hover:border-terracota/50 transition flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                          <h4 class="font-serif text-lg font-semibold text-espresso leading-tight">${item.name}</h4>
+                          ${tagsHtml}
+                        </div>
+                        ${item.desc ? `<p class="text-xs sm:text-sm text-espresso/70 leading-relaxed">${item.desc}</p>` : ''}
+                      </div>
+                      ${priceHtml}
+                    </div>
+                    <div class="flex items-center justify-end pt-2 border-t border-borde/50">
+                      ${actionHtml}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.add-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => addToList(btn.dataset.add, btn.dataset.variant || ''));
+      });
+    }
+
+    // 4. Mi lista para pedir
+    function addToList(id, variant = '') {
+      const item = findAnyItem(id);
+      if (!item) return;
+      const key = variant ? `${id}::${variant}` : id;
+      if (!myList[key]) {
+        myList[key] = { id, name: item.name, variant, qty: 0, note: '' };
+      }
+      myList[key].qty += 1;
+      updateListUI();
+      showToast(`Sumaste "${item.name}${variant ? ' (' + variant + ')' : ''}"`);
+    }
+
+    function updateListUI() {
+      const entries = Object.entries(myList).filter(([, obj]) => obj.qty > 0);
+      const totalItems = entries.reduce((acc, [, obj]) => acc + obj.qty, 0);
+
+      document.getElementById('list-count').textContent = totalItems;
+
+      // Botón flotante móvil
+      const floatingBar = document.getElementById('mobile-floating-bar');
+      document.getElementById('floating-list-label').textContent = `Mi lista (${totalItems})`;
+      floatingBar.classList.toggle('hidden', totalItems === 0);
+
+      const container = document.getElementById('list-items-container');
+      const emptyEl = document.getElementById('list-empty-state');
+      const subtotalLabel = document.getElementById('list-subtotal-label');
+
+      if (entries.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        subtotalLabel.textContent = 'Precios a confirmar por teléfono';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      let pricedSubtotal = 0;
+      let hasUnpriced = false;
+
+      container.innerHTML = entries.map(([key, obj]) => {
+        const ref = findAnyItem(obj.id);
+        const unitPrice = getItemPrice(ref, obj.variant);
+        if (unitPrice !== null) pricedSubtotal += unitPrice * obj.qty;
+        else hasUnpriced = true;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-borde space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-espresso leading-snug">${obj.name}</p>
+                <p class="text-xs text-espresso/60 mt-0.5">
+                  ${obj.variant ? `${obj.variant} · ` : ''}${unitPrice !== null ? formatARS(unitPrice) + ' c/u' : 'Precio a confirmar'}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-dec="${key}" class="w-7 h-7 rounded-full border border-borde bg-arena text-espresso font-bold text-sm hover:bg-borde/50 transition" aria-label="Quitar uno">-</button>
+                <span class="w-6 text-center text-sm font-semibold">${obj.qty}</span>
+                <button type="button" data-inc="${key}" class="w-7 h-7 rounded-full bg-espresso text-crema font-bold text-sm hover:bg-terracota transition" aria-label="Sumar uno">+</button>
+              </div>
+            </div>
+            <input
+              type="text"
+              data-note-key="${key}"
+              value="${obj.note || ''}"
+              placeholder="Aclaración opcional (ej: salsa filetto, pollo...)"
+              class="w-full px-3 py-1.5 rounded-xl bg-arena/60 border border-borde text-xs text-espresso placeholder:text-espresso/45 focus:outline-none focus:ring-1 focus:ring-terracota"
+            />
+          </div>
+        `;
+      }).join('');
+
+      if (pricedSubtotal > 0 && hasUnpriced) {
+        subtotalLabel.textContent = `${formatARS(pricedSubtotal)} + ítems a confirmar`;
+      } else if (pricedSubtotal > 0) {
+        subtotalLabel.textContent = formatARS(pricedSubtotal);
+      } else {
+        subtotalLabel.textContent = 'Precios a confirmar por teléfono';
+      }
+
+      container.querySelectorAll('[data-dec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.dec;
+          if (!myList[k]) return;
+          myList[k].qty -= 1;
+          if (myList[k].qty <= 0) delete myList[k];
+          updateListUI();
+        });
+      });
+      container.querySelectorAll('[data-inc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.inc;
+          if (!myList[k]) return;
+          myList[k].qty += 1;
+          updateListUI();
+        });
+      });
+      container.querySelectorAll('[data-note-key]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const k = inp.dataset.noteKey;
+          if (myList[k]) myList[k].note = e.target.value;
+        });
+      });
+    }
+
+    function buildListText() {
+      const entries = Object.entries(myList).filter(([, obj]) => obj.qty > 0);
+      if (entries.length === 0) return 'Mi lista en La Estación está vacía.';
+
+      const lines = ['Mi lista para pedir en La Estación (Take Away · 2266-612601, solo llamadas):', ''];
+      entries.forEach(([, obj]) => {
+        const ref = findAnyItem(obj.id);
+        const p = getItemPrice(ref, obj.variant);
+        const pTxt = p !== null ? ` (${formatARS(p * obj.qty)})` : '';
+        const noteTxt = obj.note && obj.note.trim() ? ` — Nota: ${obj.note.trim()}` : '';
+        lines.push(`- ${obj.qty}x ${obj.name}${obj.variant ? ' [' + obj.variant + ']' : ''}${pTxt}${noteTxt}`);
+      });
+      return lines.join('\n');
+    }
+
+    // 5. Editor rápido de precios (Demo)
+    function initEditorCategories() {
+      const sel = document.getElementById('editor-cat-filter');
+      sel.innerHTML = ['Todas', ...CATEGORIES.slice(1), 'Promociones'].map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function renderPriceEditorFields() {
+      const container = document.getElementById('price-editor-fields');
+      const q = document.getElementById('editor-search').value.trim().toLowerCase();
+      const cat = document.getElementById('editor-cat-filter').value;
+      const allItems = [...MENU_ITEMS, ...PROMOS_SALON, ...PROMOS_TAKEAWAY];
+
+      const filtered = allItems.filter(item => {
+        const matchCat = cat === 'Todas' || item.category === cat;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      container.innerHTML = filtered.map(item => {
+        if (item.isPizza) {
+          return `
+            <div class="bg-white p-3 rounded-2xl border border-borde flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-espresso truncate">${item.name}</p>
+                <p class="text-[11px] text-espresso/55">Pizza · Porción y 8 Porciones</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <label class="flex items-center gap-1 text-[11px] text-espresso/70">Porc. $
+                  <input type="number" min="0" step="100" data-edit-id="${item.id}" data-edit-field="price" value="${item.price ?? ''}" placeholder="—" class="w-20 px-2 py-1 rounded-lg bg-arena border border-borde text-right text-xs" />
+                </label>
+                <label class="flex items-center gap-1 text-[11px] text-espresso/70">8P $
+                  <input type="number" min="0" step="100" data-edit-id="${item.id}" data-edit-field="price8" value="${item.price8 ?? ''}" placeholder="—" class="w-20 px-2 py-1 rounded-lg bg-arena border border-borde text-right text-xs" />
+                </label>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="bg-white p-3 rounded-2xl border border-borde flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-espresso truncate">${item.name}</p>
+              <p class="text-[11px] text-espresso/55 truncate">${item.category} · ${item.subgroup}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-xs text-espresso/50">$</span>
+              <input type="number" min="0" step="100" data-edit-id="${item.id}" data-edit-field="price" value="${item.price ?? ''}" placeholder="Consultar" class="w-24 px-2.5 py-1.5 rounded-xl bg-arena border border-borde text-sm text-right" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedDemoPrices();
+      updateLiveBadgesAndSchedule();
+      renderPromos();
+      renderCategoryTabs();
+      renderMenu();
+      updateListUI();
+      initEditorCategories();
+
+      // Quick add
+      document.addEventListener('click', (e) => {
+        const qa = e.target.closest('[data-quick-add]');
+        if (qa) addToList(qa.dataset.quickAdd);
+
+        const cp = e.target.closest('[data-copy-phone]');
+        if (cp) copyText(cp.dataset.copyPhone, `Teléfono copiado: ${cp.dataset.copyPhone}`);
+      });
+
+      // Cerrar banner demo
+      document.getElementById('close-demo-banner').addEventListener('click', () => {
+        document.getElementById('demo-banner').style.display = 'none';
+      });
+
+      // Menú móvil
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const toggleMenu = () => {
+        const hidden = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', !hidden);
+        document.getElementById('icon-menu').classList.toggle('hidden', hidden);
+        document.getElementById('icon-close').classList.toggle('hidden', !hidden);
+        mobileMenuBtn.setAttribute('aria-expanded', String(hidden));
+      };
+      mobileMenuBtn.addEventListener('click', toggleMenu);
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => {
+        if (!mobileMenu.classList.contains('hidden')) toggleMenu();
+      }));
+
+      // Buscador carta
+      const searchInput = document.getElementById('menu-search');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderMenu();
+      });
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        searchQuery = '';
+        activeCategory = 'Todas';
+        searchInput.value = '';
+        renderCategoryTabs();
+        renderMenu();
+      });
+
+      // Drawer Mi lista
+      const listDrawer = document.getElementById('list-drawer');
+      const openList = () => {
+        listDrawer.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+      const closeList = () => {
+        listDrawer.classList.remove('open');
+        document.body.style.overflow = '';
+      };
+      document.getElementById('open-list-btn').addEventListener('click', openList);
+      document.getElementById('floating-open-list-btn').addEventListener('click', openList);
+      document.getElementById('close-list-btn').addEventListener('click', closeList);
+      listDrawer.addEventListener('click', (e) => { if (e.target === listDrawer) closeList(); });
+
+      document.getElementById('copy-list-btn').addEventListener('click', () => {
+        copyText(buildListText(), 'Lista copiada para dictar al llamar');
+      });
+      document.getElementById('clear-list-btn').addEventListener('click', () => {
+        myList = {};
+        updateListUI();
+        showToast('Lista vaciada');
+      });
+
+      // Editor rápido de precios
+      const editorModal = document.getElementById('price-editor-modal');
+      const openEditor = () => {
+        renderPriceEditorFields();
+        editorModal.classList.add('open');
+      };
+      const closeEditor = () => editorModal.classList.remove('open');
+      document.getElementById('open-price-editor-top').addEventListener('click', openEditor);
+      document.getElementById('open-price-editor-below').addEventListener('click', openEditor);
+      document.getElementById('close-price-editor').addEventListener('click', closeEditor);
+      editorModal.addEventListener('click', (e) => { if (e.target === editorModal) closeEditor(); });
+
+      document.getElementById('editor-search').addEventListener('input', renderPriceEditorFields);
+      document.getElementById('editor-cat-filter').addEventListener('change', renderPriceEditorFields);
+
+      document.getElementById('save-demo-prices-btn').addEventListener('click', () => {
+        document.querySelectorAll('[data-edit-id]').forEach(inp => {
+          const item = findAnyItem(inp.dataset.editId);
+          if (!item) return;
+          const val = inp.value.trim();
+          item[inp.dataset.editField] = val === '' ? null : Number(val);
+        });
+        persistDemoPrices();
+        renderMenu();
+        updateListUI();
+        closeEditor();
+        showToast('Precios actualizados en este dispositivo');
+      });
+
+      document.getElementById('reset-demo-prices-btn').addEventListener('click', () => {
+        [...MENU_ITEMS, ...PROMOS_SALON, ...PROMOS_TAKEAWAY].forEach(item => {
+          item.price = null;
+          if (item.isPizza) item.price8 = null;
+        });
+        localStorage.removeItem(STORAGE_KEY);
+        renderPriceEditorFields();
+        renderMenu();
+        updateListUI();
+        showToast('Precios restablecidos a vacío');
+      });
+
+      // Scroll reveal
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
